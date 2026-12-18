@@ -8,7 +8,10 @@ import android.webkit.WebSettings;
 import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.content.Intent;
-import android.net.Uri;\nimport android.print.PrintManager;\nimport android.print.PrintDocumentAdapter;\nimport android.webkit.JavascriptInterface;
+import android.net.Uri;
+import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
+import android.webkit.JavascriptInterface;\nimport android.print.PrintManager;\nimport android.print.PrintDocumentAdapter;\nimport android.webkit.JavascriptInterface;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -24,7 +27,8 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
-        webView.setWebViewClient(new WebViewClient());\n        webView.addJavascriptInterface(new PdfBridge(), "CycloNative");
+        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new PdfBridge(), "CycloNative");\n        webView.addJavascriptInterface(new PdfBridge(), "CycloNative");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -42,6 +46,28 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private class PdfBridge {
+        @JavascriptInterface
+        public void createPdf(String html) {
+            runOnUiThread(() -> {
+                WebView printWebView = new WebView(MainActivity.this);
+                printWebView.setBackgroundColor(android.graphics.Color.WHITE);
+                printWebView.setWebViewClient(new WebViewClient() {
+                    @Override public void onPageFinished(WebView view, String url) {
+                        PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                        PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("Cyclo Pro Document");
+                        pm.print("Cyclo Pro Document", adapter, new android.print.PrintAttributes.Builder()
+                                .setMediaSize(android.print.PrintAttributes.MediaSize.ISO_A4)
+                                .setResolution(new android.print.PrintAttributes.Resolution("pdf", "pdf", 300, 300))
+                                .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
+                                .build());
+                    }
+                });
+                printWebView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+            });
+        }
     }
 
     @Override
