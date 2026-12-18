@@ -11,7 +11,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.print.PrintManager;
 import android.print.PrintDocumentAdapter;
-import android.webkit.JavascriptInterface;\nimport android.print.PrintManager;\nimport android.print.PrintDocumentAdapter;\nimport android.webkit.JavascriptInterface;
+import android.webkit.JavascriptInterface;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
-        webView.addJavascriptInterface(new PdfBridge(), "CycloNative");\n        webView.addJavascriptInterface(new PdfBridge(), "CycloNative");
+        webView.addJavascriptInterface(new PdfBridge(), "CycloNative");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
